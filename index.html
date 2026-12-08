@@ -6,6 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d6e63">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1418">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Re-Late Kardia: acompañamiento visual, infografías y registro para personas tras un infarto y sus cuidadores.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,7 +23,7 @@
   --bg:#f6f3ee;--bg-2:#efeae2;--bg-bar:rgba(246,243,238,.9);
   --surface:#ffffff;--surface-2:#f4f0e9;
   --line:#e5ded3;--line-2:#d9d0c2;
-  --ink:#16232a;--ink-2:#5d6b70;--ink-3:#8b979b;
+  --ink:#16232a;--ink-2:#5d6b70;--ink-3:#5f6d72;
   --brand:#0d6e63;--brand-2:#12897a;--brand-soft:#e2f1ed;
   --accent:#c96f4a;--accent-soft:#fbeade;
   --ok:#2f9e6f;--ok-soft:#e3f4ec;
@@ -113,7 +114,7 @@ img{max-width:100%}
   background:var(--bg-bar);backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line)}
 @media(min-width:1000px){.nav-inferior{display:none}}
 .nav-inferior button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:.12rem;background:transparent;border:0;border-radius:14px;padding:.4rem .15rem;font-size:.67rem;
+  gap:.12rem;background:transparent;border:0;border-radius:14px;padding:.4rem .15rem;font-size:.78rem;
   font-weight:700;color:var(--ink-3);cursor:pointer;transition:all var(--trans);min-height:56px}
 .nav-inferior button svg{width:23px;height:23px}
 .nav-inferior button[aria-current="true"]{color:var(--brand);background:var(--brand-soft)}
@@ -490,7 +491,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <label for="medDosis">Dosis</label>
             <input id="medDosis" autocomplete="off" placeholder="Ej.: 1 comprimido">
             <label for="medHoras">Horas (separadas por coma)</label>
-            <input id="medHoras" autocomplete="off" inputmode="numeric" placeholder="08:00, 20:00">
+            <input id="medHoras" autocomplete="off" inputmode="text" placeholder="08:00, 20:00 (usa los dos puntos)">
             <label for="medPauta">Pauta o indicaciones</label>
             <input id="medPauta" autocomplete="off" placeholder="Con el desayuno">
             <label for="medFoto">Foto de la caja (opcional)</label>
@@ -867,16 +868,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <article class="tarjeta">
           <div class="tarjeta-cab"><p class="etiqueta">Perfil</p><h2>👤 Mis datos y objetivos</h2></div>
 		  <!-- Sección Objetivos de Estilo de Vida -->
-<div id="seccion-objetivos-vida" style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 8px;">
-    <h3>Objetivos de Estilo de Vida</h3>
-    <label>Tabaquismo:</label><br>
-    <textarea id="obj-tabaco" style="width: 100%;" placeholder="Ej: Reducir a 0 cigarrillos..."></textarea><br>
-    <label>Alcohol:</label><br>
-    <textarea id="obj-alcohol" style="width: 100%;" placeholder="Ej: Consumo cero..."></textarea><br>
-    <label>Otras adicciones:</label><br>
-    <textarea id="obj-otras" style="width: 100%;" placeholder="Ej: Seguimiento especialista..."></textarea><br>
-    <button onclick="KardiaObjetivos.guardar()" style="width: 100%; padding: 10px; margin-top: 10px; cursor: pointer;">Guardar Objetivos</button>
+<div id="seccion-objetivos-vida" style="margin:1.2rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radio-s);background:var(--surface-2)">
+  <h3>Objetivos de estilo de vida</h3>
+  <label for="obj-tabaco">Tabaquismo</label>
+  <textarea id="obj-tabaco" rows="2" placeholder="Ej.: dejarlo antes de la revisión de marzo"></textarea>
+  <label for="obj-alcohol">Alcohol</label>
+  <textarea id="obj-alcohol" rows="2" placeholder="Ej.: consumo cero"></textarea>
+  <label for="obj-otras">Otras adicciones o hábitos</label>
+  <textarea id="obj-otras" rows="2" placeholder="Ej.: seguimiento con la unidad"></textarea>
+  <button type="button" class="principal" onclick="KardiaObjetivos.guardar()">Guardar objetivos</button>
 </div>
+
 
           <form id="formPerfil">
             <label for="pNombre">Nombre</label><input id="pNombre" autocomplete="name">
@@ -1212,11 +1214,13 @@ function irAVista(nombre){
   if(location.hash!=="#"+nombre){
     try{ history.replaceState(null,"","#"+nombre); }catch(e){ location.hash=nombre; }
   }
-  if(window.KardiaPrivacidad) KardiaPrivacidad.marcar(nombre);
-  if(window.KardiaAvisos) KardiaAvisos.reprogramar();
-  if(window.KardiaPlusHooks) KardiaPlusHooks.alLlegar(nombre);
+   if(window.KardiaPrivacidad && typeof KardiaPrivacidad.marcar==="function"){ try{ KardiaPrivacidad.marcar(nombre); }catch(e){ console.warn('[Kardia] marcar', e.message); } }
+  if(window.KardiaAvisos && typeof KardiaAvisos.reprogramar==="function"){ try{ KardiaAvisos.reprogramar(); }catch(e){} }
+  if(window.KardiaPlusHooks && typeof KardiaPlusHooks.alLlegar==="function"){ try{ KardiaPlusHooks.alLlegar(nombre); }catch(e){} }
 
   window.scrollTo(0,0);
+  var c=$("contenido"); if(c) c.focus({preventScroll:true});
+
   if(nombre==="constantes") setTimeout(pintarGrafica,30);
 }
 window.irAVista=irAVista;
@@ -1240,7 +1244,7 @@ function cerrarHoja(){
 }
 
 /* Tema (día / noche / automático) */
-function temaElegido(){ return localStorage.getItem("relate_tema")||"dia"; }
+function temaElegido(){ return localStorage.getItem("relate_tema")||"auto"; }
 function temaEfectivo(){
   var t=temaElegido();
   if(t==="auto"){
@@ -1278,7 +1282,7 @@ function aplicarBanners(){
   document.querySelectorAll(".banner-vista[data-banner]").forEach(function(el){
     var key=el.dataset.banner;
     var custom=datos.banners&&datos.banners[key];
-    el.style.backgroundImage=custom?("url('"+custom+"')"):(BANNERS_DEFECTO[key]||"");
+        el.style.backgroundImage=esImgSegura(custom)?("url('"+custom+"')"):(BANNERS_DEFECTO[key]||"");
   });
 }
 function comprimirImagen(file,maxW,calidad,cb){
@@ -1315,7 +1319,7 @@ function pintarInicio(){
   $("barraTomas").style.width=(total?Math.round(hechas/total*100):0)+"%";
 
   /* Última constante + media de los últimos 7 días */
-  var c=datos.constantes[datos.constantes.length-1];
+var c=datos.constantes.slice().sort(function(a,b){return String(a.fecha||"").localeCompare(String(b.fecha||""));})[datos.constantes.length-1];
   if(c){
     var hace7=new Date(); hace7.setDate(hace7.getDate()-6);
     var iso7=isoDe(hace7);
@@ -1427,6 +1431,24 @@ function pintarAdherencia(){
     "<p class='nota' style='margin:.4rem 0 0'>"+mensaje+"</p>";
 }
 /* Medicación */
+/* Normaliza "8:00", "08.00", " 8 : 0 " -> "08:00" o null si no es hora */
+function normHora(h){
+  var m=String(h==null?"":h).trim().match(/^(\d{1,2})[:.\s](\d{1,2})$/);
+  if(!m) return null;
+  var HH=Math.min(23,parseInt(m[1],10)), MM=Math.min(59,parseInt(m[2],10));
+  return (HH<10?"0":"")+HH+":"+(MM<10?"0":"")+MM;
+}
+/* ¿Estamos dentro de la ventana de recordatorio de esa hora? */
+function enVentana(hora,minAhora,margen){
+  if(!hora) return false;
+  var p=String(hora).split(":");
+  var m=(parseInt(p[0],10)*60)+(parseInt(p[1],10)||0);
+  return minAhora>=m && (minAhora-m)<=(margen||90);
+}
+/* ¿Es una imagen segura (dataURL)? Evita inyectar código desde una copia importada */
+function esImgSegura(u){ return typeof u==="string" && /^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(u); }
+
+
 function editarMedicacion(id){
   var m=datos.medicacion.filter(function(x){return x.id===id;})[0];
   if(!m) return;
@@ -1461,7 +1483,7 @@ $("formMed").addEventListener("submit",function(ev){
       datos.medicacion=datos.medicacion.map(function(m){
         if(m.id!==medEditando) return m;
         return {id:m.id,nombre:$("medNombre").value.trim(),dosis:$("medDosis").value.trim(),
-          horas:$("medHoras").value.split(",").map(function(h){return h.trim();}).filter(Boolean),
+          horas:$("medHoras").value.split(",").map(normHora).filter(Boolean),
           pauta:$("medPauta").value.trim(),foto:foto||m.foto||""};
       });
       cancelarEdicionMed();
@@ -1469,7 +1491,7 @@ $("formMed").addEventListener("submit",function(ev){
     } else {
       datos.medicacion.push({id:"m"+Date.now(),nombre:$("medNombre").value.trim(),
         dosis:$("medDosis").value.trim(),
-        horas:$("medHoras").value.split(",").map(function(h){return h.trim();}).filter(Boolean),
+        horas:$("medHoras").value.split(",").map(normHora).filter(Boolean),
         pauta:$("medPauta").value.trim(),foto:foto||""});
       $("formMed").reset();
       avisar("Medicación guardada.");
@@ -1489,7 +1511,7 @@ function pintarMedicacion(){
   datos.medicacion.forEach(function(m){
     var li=document.createElement("li");
     li.innerHTML="<div style='display:flex;align-items:center;gap:.65rem'>"+
-      (m.foto?"<img src='"+m.foto+"' alt='' style='width:48px;height:48px;border-radius:12px;object-fit:cover'>":"")+
+            (esImgSegura(m.foto)?"<img src='"+m.foto+"' alt='' style='width:48px;height:48px;border-radius:12px;object-fit:cover'>":"")+
       "<div><strong>"+esc(m.nombre)+"</strong><br><span class='nota'>"+esc(m.dosis)+" · "+
       esc(m.horas.join(", "))+" · "+esc(m.pauta)+"</span></div></div>";
     var acc=document.createElement("div"); acc.className="acciones-item";
@@ -1521,13 +1543,17 @@ function pintarMedicacion(){
 function comprobarRecordatorios(){
   var ahora=new Date();
   var hh=String(ahora.getHours()).padStart(2,"0")+":"+String(ahora.getMinutes()).padStart(2,"0");
+  var mn=ahora.getHours()*60+ahora.getMinutes();
   var d=hoyISO(), tomasHoy=datos.tomas[d]||{};
-  var sinTomar=datos.medicacion.filter(function(m){ return m.horas.indexOf(hh)>=0 && !tomasHoy[m.id]; });
+  var sinTomar=datos.medicacion.filter(function(m){
+    if(tomasHoy[m.id]) return false;
+    return (m.horas||[]).some(function(h){ return enVentana(h,mn,90); });
+  });
   var av=$("avisoRecordatorio");
   if(sinTomar.length){
     av.hidden=false;
     av.innerHTML="⏰ Recuerda tomar: <strong>"+sinTomar.map(function(m){return esc(m.nombre);}).join(", ")+"</strong>";
-    var clave=d+"-"+hh;
+    var clave=d+"-"+sinTomar.map(function(m){return m.id;}).join("_");
     if(!avisosEnviados[clave] && "Notification" in window && Notification.permission==="granted"){
       avisosEnviados[clave]=true;
       try{
@@ -1539,6 +1565,7 @@ function comprobarRecordatorios(){
     }
   } else { av.hidden=true; }
 }
+
 
 /* Constantes */
 function estadoObjetivo(c){
@@ -1620,7 +1647,10 @@ $("btnCancelarConst").addEventListener("click",function(){
 function pintarConstantes(){
   var tabla=$("tablaConst");
   var total=datos.constantes.length;
-  var filas=datos.constantes.slice().reverse();
+ var ordenados=datos.constantes.slice().sort(function(a,b){
+    return String(a.fecha||"").localeCompare(String(b.fecha||""));
+  });
+  var filas=ordenados.slice().reverse();
   if(!filas.length){
     tabla.innerHTML="<tbody><tr><td class='nota'>Sin registros todavía.</td></tr></tbody>";
   } else {
@@ -1659,7 +1689,7 @@ function pintarConstantes(){
 }
 
 function pintarLecturaOrientativa(){
-  var c=datos.constantes[datos.constantes.length-1];
+  var c=datos.constantes.slice().sort(function(a,b){return String(a.fecha||"").localeCompare(String(b.fecha||""));})[datos.constantes.length-1];
   var semaforo=$("panelSemaforo"), indices=$("panelIndices");
   if(!c){
     semaforo.innerHTML="<div class='semaforo-box ambar'><strong>Sin mediciones aún</strong>"+
@@ -1692,8 +1722,11 @@ function pintarLecturaOrientativa(){
     avisos.push("El LDL supera el objetivo que has introducido. Confirma la interpretación con tu equipo sanitario.");
   }
 
-  var clase=nivel===2?"rojo":"ambar";
-  var titulo=nivel===2?"Atención prioritaria":"Lectura orientativa; no determina si el valor es adecuado para ti";
+    var clase=nivel===2?"rojo":(nivel===1?"ambar":"verde");
+  var titulo=nivel===2?"Atención prioritaria"
+    :nivel===1?"Lectura orientativa; no determina si el valor es adecuado para ti"
+    :"Sin avisos automáticos en esta medición";
+
   var textoAvisos=avisos.length
     ? avisos.map(function(a){return "<p style='margin:.35rem 0 0'>• "+esc(a)+"</p>";}).join("")
     : "<p style='margin:.35rem 0 0'>No hay avisos automáticos para esta medición. Eso no confirma que el valor sea adecuado para ti. Contrástalo con tu equipo sanitario.</p>";
@@ -1985,7 +2018,7 @@ $("btnUbicacion").addEventListener("click",function(){
 function pintarCuidador(){
   var d=hoyISO(), tomasHoy=datos.tomas[d]||{};
   var hechas=datos.medicacion.filter(function(m){return !!tomasHoy[m.id];}).length;
-  var c=datos.constantes[datos.constantes.length-1];
+  var c=datos.constantes.slice().sort(function(a,b){return String(a.fecha||"").localeCompare(String(b.fecha||""));})[datos.constantes.length-1];
   var estadosObjetivo=datos.constantes.map(estadoObjetivo);
   var fuera=estadosObjetivo.filter(function(e){return e===false;}).length;
   var sinEvaluar=estadosObjetivo.filter(function(e){return e===null;}).length;
@@ -2509,38 +2542,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 })();
+
 </script>
-<script>
-(() => {
-  const btn = document.getElementById('installBtn');
-  let dp = null;
 
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    addEventListener('load', () =>
-      navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW no registrado:', err))
-    );
-  }
-
-  addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    dp = e;
-    if (btn) btn.classList.add('show');
-  });
-
-  if (btn) btn.addEventListener('click', async () => {
-    if (dp) {
-      dp.prompt();
-      const { outcome } = await dp.userChoice;
-      if (outcome === 'accepted') btn.classList.remove('show');
-      dp = null;
-    } else {
-      alert('Para instalar: menú ⋮ del navegador → «Instalar aplicación» (Android) o Compartir → «Añadir a pantalla de inicio» (iPhone/iPad).');
-    }
-  });
-
-  addEventListener('appinstalled', () => btn && btn.classList.remove('show'));
-})();
-</script>
 <!-- ============ KIT INSTALACIÓN Re-Late KARDIA ============ -->
 <style>
 .btn-instalar{display:none;align-items:center;gap:.4rem;background:linear-gradient(135deg,var(--brand),var(--brand-2));
@@ -2673,14 +2677,16 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 })();
 </script>
 <!-- ============ FIN KIT INSTALACIÓN ============ -->
+<script src="kardia-datos.js"></script>
 <script src="kardia-privacidad.js"></script>
 <script src="kardia-avisos.js"></script>
 <script src="kardia-plus.js"></script>
 <script src="kardia-orden.js"></script>
 <script src="kardia-copia.js"></script>
-<script src="kardia-datos.js"></script>
 <script src="kardia-informe.js"></script>
 <script src="kardia-voz.js"></script>
+<script src="kardia-clinica.js" defer></script>
+<script src="kardia-consulta.js"></script>
+<script src="kardia-objetivos.js"></script>
 </body>
 </html>
-
