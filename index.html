@@ -2909,7 +2909,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     }
     original(k,v);
     if(k===CLAVE&&n>=0){
-      aviso('✔ Guardado · '+n+' mediciones · '+hora());
+      aviso('✔ Guardado · '+n+(n===1?' medición':' mediciones')+' · '+hora());
+
     }else if(AVISABLES[k]){
       aviso('✔ Guardado · '+hora());
     }
