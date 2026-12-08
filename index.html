@@ -2864,5 +2864,60 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <script src="kardia-clinica.js" defer></script>
 <script src="kardia-consulta.js"></script>
 <script src="kardia-objetivos.js"></script>
+<script>
+/* kv-candado v2 · vacíos no se guardan como 0 + aviso real de guardado */
+(function(){
+  if(window.__kvCandado)return;
+  var CLAVE='relate_kardia_v2';
+  var AVISABLES={relate_kardia_v2:1,relate_avisos_v1:1};
+  var MEDIDAS=['sistolica','diastolica','pulso','peso','cintura','glucemia','colTotal','colLDL'];
+  var original=localStorage.setItem.bind(localStorage);
+  var ultimo=0,t1=null,inicio=new Date().getTime();
+  function hora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  function aviso(txt){
+    var ahora=new Date().getTime();
+    if(ahora-inicio<2500)return;
+    if(ahora-ultimo<1200)return;
+    ultimo=ahora;
+    var e=document.getElementById('kv-aviso');
+    if(!e){
+      e=document.createElement('div');
+      e.id='kv-aviso';
+      e.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9999;background:#0d6e63;color:#fff;font:600 .85rem system-ui;padding:.55rem .95rem;border-radius:999px;box-shadow:0 8px 26px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center';
+      document.body.appendChild(e);
+    }
+    e.textContent=txt;
+    e.style.opacity='1';
+    clearTimeout(t1);
+    t1=setTimeout(function(){e.style.opacity='0'},2600);
+  }
+  localStorage.setItem=function(k,v){
+    var n=-1;
+    if(typeof v==='string'&&k===CLAVE){
+      try{
+        var d=JSON.parse(v);
+        if(d&&Array.isArray(d.constantes)){
+          d.constantes.forEach(function(r){
+            if(r&&typeof r==='object'){
+              MEDIDAS.forEach(function(m){if(r[m]===0||r[m]==='0')r[m]=null;});
+            }
+          });
+          n=d.constantes.length;
+          v=JSON.stringify(d);
+        }
+      }catch(e){}
+    }
+    original(k,v);
+    if(k===CLAVE&&n>=0){
+      aviso('✔ Guardado · '+n+' mediciones · '+hora());
+    }else if(AVISABLES[k]){
+      aviso('✔ Guardado · '+hora());
+    }
+    return;
+  };
+  window.__kvCandado=true;
+})();
+</script>
+
 </body>
 </html>
