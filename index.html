@@ -371,6 +371,37 @@ a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(
 </style>
 
 </head>
+<style id="arreglo-noche">
+  /* 1 · contenedores */
+  #kco-panel, #kinf-tarjeta { background:var(--surface)!important; color:var(--ink)!important }
+  #kco-panel *, #kinf-tarjeta * { color:var(--ink)!important }
+
+  /* 2 · campos de relleno */
+  #kco-panel input, #kinf-tarjeta input,
+  #kco-panel select, #kinf-tarjeta select,
+  #kco-panel textarea, #kinf-tarjeta textarea,
+  #kco-panel select option, #kinf-tarjeta select option {
+    background:#223038!important; color:var(--ink)!important; border:1px solid #3a4a54!important
+  }
+  #kco-panel ::placeholder, #kinf-tarjeta ::placeholder { color:#8fa3ad!important }
+
+  /* 3 · píldoras: Pulsos · Adherencia · Estilo de vida · Seguimiento */
+  #kco-panel .kco-tag, #kinf-tarjeta .kco-tag {
+    background:#223038!important; color:var(--ink)!important; border:1px solid #3a4a54!important
+  }
+
+  /* 4 · caja DIV.av */
+  #kco-panel .av, #kinf-tarjeta .av {
+    background:#111c22!important; color:var(--ink)!important; border:1px solid #3a4a54!important
+  }
+
+  /* 5 · botones secundarios: Copiar · Descargar .txt · Imprimir / PDF */
+  #kco-panel button.kco-btn:not(.marca),
+  #kinf-tarjeta button.kco-btn:not(.marca) {
+    background:#223038!important; color:var(--ink)!important; border:1px solid #3a4a54!important
+  }
+</style>
+
 <body>
 <h1 class="sr-only">Re-Late Kardia</h1>
 <a class="salto" href="#contenido">Saltar al contenido principal</a>
