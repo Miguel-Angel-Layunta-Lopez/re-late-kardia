@@ -337,6 +337,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   box-shadow:0 2px 8px rgba(0,0,0,.2);transition:all var(--trans)}
 .btn-cambiar-banner:hover{background:#fff;transform:translateY(-1px)}
 @media(max-width:600px){.banner-vista{height:92px}}
+/* ── Enlace a re-late.es destacado (lo inyecta un módulo sin clase) ── */
+a[href="https://re-late.es"]:not(.kp-destacado){
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;font-weight:800;font-size:.95rem;letter-spacing:-.01em;
+  padding:.7rem 1.15rem;border-radius:999px;margin:.35rem 0;
+  box-shadow:0 6px 16px rgba(13,110,99,.28);
+  transition:all var(--trans)}
+a[href="https://re-late.es"]:not(.kp-destacado)::before{content:"🌐";font-size:1.05em}
+a[href="https://re-late.es"]:not(.kp-destacado)::after{content:"↗";font-size:1.1em;opacity:.85}
+a[href="https://re-late.es"]:not(.kp-destacado):hover{
+  transform:translateY(-2px);text-decoration:none;
+  box-shadow:0 10px 24px rgba(13,110,99,.38)}
+a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(--accent)}
+[data-tema="noche"] a[href="https://re-late.es"]:not(.kp-destacado){
+  background:linear-gradient(135deg,#0f7a6d,#17a892);color:#eafaf6;
+  box-shadow:0 6px 18px rgba(0,0,0,.45)}
+[data-tema="noche"] a[href="https://re-late.es"]:not(.kp-destacado):hover{
+  box-shadow:0 10px 26px rgba(0,0,0,.55)}
 
 </style>
 </head>
