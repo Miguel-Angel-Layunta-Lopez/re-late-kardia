@@ -453,6 +453,83 @@ a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(
   window.kvCfg=cfg;
 })();
 </script>
+<script id="kv-beta">
+(function(){
+  var BETA=/bisoprolol|metoprolol|carvedilol|nebivolol|atenolol|propranolol|betaxolol|celiprolol|labetalol|nadolol|pindolol|acebutolol|esmolol|sotalol|timolol|betaloc|betotal|betabloque/i;
+  var NOMBRES=/bisoprolol|metoprolol|carvedilol|nebivolol|atenolol|propranolol|timolol|sotalol|betaloc|betaxolol|celiprolol|labetalol|nadolol|pindolol|acebutolol|esmolol/i;
+  var KEY='kvbeta', PREV='kvbeta_prev', ON={min:45,max:75};
+  function g(i){return document.getElementById(i)}
+  function num(i){var e=g(i);return e?parseFloat(e.value):NaN}
+  function set(i,v){var e=g(i);if(!e)return false;e.value=v;
+    e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return true}
+
+  function detectar(){
+    var hits=[];
+    [].forEach.call(document.querySelectorAll('textarea,input'),function(f){
+      if(BETA.test(f.value)){var m=f.value.match(NOMBRES);hits.push(m?m[0]:f.value.trim().slice(0,40))}});
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v='';try{v=localStorage.getItem(k)||''}catch(e){}
+      if(v.length<200000&&BETA.test(v)){var m=v.match(NOMBRES);if(m)hits.push(m[0]+' (en '+k+')')}}}catch(e){}
+    var u=[];hits.forEach(function(h){h=h.trim();if(h&&u.indexOf(h)<0)u.push(h)});
+    return u.slice(0,4)
+  }
+  function guardar(){
+    var ref=g('oPulsoMax'),scope=document;
+    if(ref){var s=ref.closest('section,fieldset,form');if(s)scope=s}
+    var b=[].filter.call(scope.querySelectorAll('button,input[type=button]'),function(x){
+      return /guardar|aplicar/i.test((x.textContent||x.value||'').trim())});
+    if(!b.length)b=[].filter.call(document.querySelectorAll('button,input[type=button]'),function(x){
+      return /guardar objetivos|aplicar objetivos/i.test((x.textContent||x.value||'').trim())});
+    if(!b.length)return 'NO he encontrado botón de guardar → pulsa «Guardar objetivos» a mano';
+    b[0].click();return 'he pulsado «'+(b[0].textContent||b[0].value).trim()+'»'
+  }
+  function ponerBeta(){
+    if(!localStorage.getItem(PREV))localStorage.setItem(PREV,JSON.stringify({min:num('oPulsoMin'),max:num('oPulsoMax')}));
+    set('oPulsoMin',ON.min);set('oPulsoMax',ON.max)
+  }
+  function quitarBeta(){
+    var p=null;try{p=JSON.parse(localStorage.getItem(PREV)||'null')}catch(e){}
+    localStorage.removeItem(PREV);
+    if(p&&isFinite(p.min)&&isFinite(p.max)){set('oPulsoMin',p.min);set('oPulsoMax',p.max)}
+    else{set('oPulsoMin',55);set('oPulsoMax',90)}
+  }
+  function pintar(){
+    var sw=g('kv-beta-sw');if(!sw)return;
+    sw.checked=localStorage.getItem(KEY)==='1';
+    var d=detectar(),det=g('kv-beta-det');
+    det.textContent=d.length?('detectado: '+d.join(' · ')):'no he visto betabloqueante en tu medicación';
+    det.style.color=d.length?'':'#e0a000';
+    g('kv-beta-rango').textContent=sw.checked?('pulso objetivo '+ON.min+'–'+ON.max+' lpm'):'pulso objetivo '+g('oPulsoMin').value+'–'+g('oPulsoMax').value+' lpm'
+  }
+  function alternar(){
+    var beta=localStorage.getItem(KEY)==='1';
+    if(beta){localStorage.removeItem(KEY);quitarBeta();var a=guardar();pintar();return 'MODO NORMAL · umbrales devueltos · '+a}
+    localStorage.setItem(KEY,'1');ponerBeta();var b=guardar();pintar();
+    return 'MODO BETABLOQUEANTE · pulso objetivo '+ON.min+'–'+ON.max+' lpm · '+b
+  }
+  function crear(){
+    var ref=g('oPulsoMax');if(!ref)return false;
+    var host=ref.closest('div,fieldset,section')||ref.parentElement;
+    var box=document.createElement('div');box.id='kv-beta-ui';
+    box.style.cssText='margin:12px 0;padding:11px 13px;border:1px solid var(--linea,#3a4a54);border-radius:10px;background:rgba(127,127,127,.10);font:600 14px system-ui';
+    box.innerHTML='<label style="display:flex;gap:9px;align-items:center;cursor:pointer">'+
+      '<input type="checkbox" id="kv-beta-sw" style="width:18px;height:18px;flex:none">'+
+      '<span>Estoy en tratamiento <strong>betabloqueante</strong> · el pulso bajo es el objetivo</span></label>'+
+      '<div style="margin-top:7px;font-weight:400;opacity:.85"><span id="kv-beta-rango"></span> · <span id="kv-beta-det"></span></div>';
+    host.insertAdjacentElement('afterend',box);
+    g('kv-beta-sw').addEventListener('change',function(){var m=alternar();console.log('[beta] '+m)});
+    return true
+  }
+  function asegurar(){if(g('kv-beta-ui')){pintar();return}if(crear())pintar()}
+  function iniciar(){
+    if(!g('oPulsoMax')){setTimeout(iniciar,700);return}
+    asegurar();var t;
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(asegurar,250)})
+      .observe(document.body,{childList:true,subtree:true});
+  }
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',iniciar):iniciar();
+  window.kvBeta={toggle:alternar,detectar:detectar,estado:function(){return localStorage.getItem(KEY)==='1'}};
+})();
+</script>
 
 <body>
 <h1 class="sr-only">Re-Late Kardia</h1>
