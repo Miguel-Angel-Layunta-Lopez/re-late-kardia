@@ -416,6 +416,43 @@ a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(
   window.kcBarrer=barrer;
 })();
 </script>
+<script id="validador-entradas">
+(function(){
+  var L={
+    cSistolica :{min:60,max:260,step:1,u:'mmHg',n:'sistólica'},
+    cDiastolica:{min:30,max:160,step:1,u:'mmHg',n:'diastólica'},
+    cPulso     :{min:25,max:220,step:1,u:'lpm',n:'pulso'},
+    cPeso      :{min:25,max:250,step:0.1,u:'kg',n:'peso'},
+    cCintura   :{min:40,max:200,step:1,u:'cm',n:'cintura'},
+    cGlucemia  :{min:20,max:800,step:1,u:'mg/dL',n:'glucemia'},
+    cColTotal  :{min:80,max:500,step:1,u:'mg/dL',n:'colesterol total'},
+    cColLDL    :{min:20,max:400,step:1,u:'mg/dL',n:'LDL'}
+  };
+  function g(id){return document.getElementById(id)}
+  function num(e){var v=parseFloat(String(e.value).replace(',','.'));return isNaN(v)?null:v}
+  function aviso(m){var t=document.getElementById('kvaviso');
+    if(!t){t=document.createElement('div');t.id='kvaviso';
+      t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;max-width:92%;padding:11px 15px;border-radius:10px;background:#3a2f10;color:#f0d78a;border:1px solid #8a6a1a;font:600 14px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.5)';document.body.appendChild(t)}
+    t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(function(){t.style.display='none'},8000)}
+  function marcar(e,m){e.style.outline='2px solid #d9a021';e.style.outlineOffset='1px';aviso(m)}
+  function cruze(){var s=g('cSistolica'),d=g('cDiastolica');if(!s||!d)return;var a=num(s),b=num(d);
+    if(a!==null&&b!==null&&b>=a)marcar(d,'⚠️ La diastólica ('+b+') no puede ser igual o mayor que la sistólica ('+a+'). ¿Las has cambiado?')}
+  function probar(e){var v=L[e.id],x=num(e);e.style.outline='';if(x===null)return;
+    if(x<v.min||x>v.max)marcar(e,'⚠️ '+v.n+' = '+x+' '+v.u+' no es fisiológicamente posible (rango '+v.min+'–'+v.max+'). Revísalo.');
+    cruze()}
+  function cfg(){for(var id in L){var e=g(id);if(!e||e.dataset.kv)continue;e.dataset.kv='1';var v=L[id];
+    e.min=v.min;e.max=v.max;e.step=v.step;e.setAttribute('inputmode','decimal');
+    e.title=v.n+': entre '+v.min+' y '+v.max+' '+v.u;
+    e.addEventListener('blur',function(){probar(this)});
+    e.addEventListener('input',function(){this.style.outline=''});
+    if(e.form)e.form.setAttribute('novalidate','')}
+    cruze()}
+  function iniciar(){cfg();var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(cfg,200)})
+    .observe(document.body,{childList:true,subtree:true})}
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',iniciar):iniciar();
+  window.kvCfg=cfg;
+})();
+</script>
 
 <body>
 <h1 class="sr-only">Re-Late Kardia</h1>
