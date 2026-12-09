@@ -1,6 +1,6 @@
 /* =====================================================================
    kardia-clinica.js  ·  Capa clínica aditiva para Re-Late Kardia
-   v1.2 · Contenido clínico revisado: 2026-12-07 · AGPL-3.0
+   v1.2.1 · Contenido clínico revisado: 2026-12-07 · AGPL-3.0
 
    Archivo aparte: NO modifica ni parchea ningún archivo existente.
    Si lo borras, la app vuelve a ser exactamente la de antes.
@@ -20,7 +20,7 @@
   'use strict';
 
   var CFG = {
-    version: '1.2',
+    version: '1.2.1',
     revisado: '2026-12-07',
 
     enlace: {
@@ -145,7 +145,7 @@
       '.rkc-panel :focus-visible{outline:3px solid #ffbf00;outline-offset:2px}',
       '.rkc-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483001;display:flex;',
       'align-items:center;justify-content:center;padding:12px}',
-      '.rkc-panel{background:#fff;color:#111;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:14px;',
+      '.rkc-panel{background:#fff;color:#111;color-scheme:light;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:14px;',
       'padding:18px;font-size:1rem;line-height:1.55}',
       '.rkc-panel h2{margin:0 0 4px;font-size:1.3rem;color:#0f4c5c}',
       '.rkc-panel h3{margin:18px 0 6px;font-size:1.08rem;color:#0f4c5c;border-bottom:2px solid #e3eef1;padding-bottom:4px}',
@@ -163,7 +163,8 @@
       '.rkc-rojo{border-left:5px solid #c0392b;background:#fdeeec;padding:10px 12px;border-radius:6px;margin:10px 0}',
       '.rkc-fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}',
       '.rkc-fila label{font-weight:600;min-width:230px}',
-      '.rkc-fila input[type=number]{width:110px;padding:6px;font-size:1rem;border:1px solid #9bbcc5;border-radius:6px}',
+      '.rkc-fila input[type=number]{width:110px;padding:6px;font-size:1rem;border:1px solid #9bbcc5;border-radius:6px;background:#fff;color:#111}','.rkc-panel input[type=checkbox]{appearance:auto;background:#fff;border:1px solid #9bbcc5;border-radius:4px;accent-color:#0f4c5c}',
+
       '.rkc-cerrar{float:right;background:#c0392b;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:1rem;',
       'cursor:pointer;min-height:44px}',
       '.rkc-ext{margin:12px 0;padding:10px 12px;background:#eef6f8;border-left:5px solid #0f4c5c;border-radius:8px}',
