@@ -1,132 +1,214 @@
 # 🫀 Re-Late Kardia
 
-**Aprender y avanzar en comunidad**
+**Registro y acompañamiento en rehabilitación cardiaca · 100 % en tu dispositivo**
 
-Aplicación web progresiva (PWA) de acompañamiento para personas que han sufrido un
-infarto o conviven con una enfermedad cardiovascular, y para sus cuidadores.
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-3.3.0-2f8f8f)](#-registro-de-versiones)
+[![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENCE)
+[![ offline ](https://img.shields.io/badge/datos-100%25%20locales-green)](#-privacidad-y-protecci%C3%B3n-de-datos)
 
-Todo funciona **en local**: tus datos **nunca salen de tu dispositivo**.
+PWA (aplicación web progresiva) pensada para personas que han sufrido un evento
+cardiovascular y para quienes las cuidan. Registra tensión, pulso, peso, glucemia y
+colesterol, la medicación, la actividad y el ánimo, y prepara la información para la
+consulta.
+
+**No necesita Internet para funcionar, no tiene servidores y no envía datos a ningún sitio.**
+
+🔗 **Probar la app:** <https://miguel-angel-layunta-lopez.github.io/re-late-kardia/>
+
+> ⚠️ **No es un producto sanitario.** No diagnostica, no prescribe y no sustituye el
+> criterio de tu equipo médico. Ante dolor en el pecho, dificultad para respirar o
+> cualquier síntoma grave, **llama al 112**.
 
 ---
 
-## ✨ Novedades de la versión 3.2.0
+## Índice
 
-- 🖨️ **Informe para el médico**: resumen imprimible de los últimos 30 días
-  (adherencia, medias de tensión, pulso, glucemia, colesterol y peso) y botón
-  **Compartir informe**.
-- 🔠 **Accesibilidad**: tamaño de letra ajustable (**A− / A+**), **modo oscuro
-  automático** según el sistema y **botón SOS flotante** siempre visible.
-- 📅 **Cuenta atrás para la revisión**: «Faltan X días» en Inicio.
-- 📊 **Media de tensión de los 7 días** en la tarjeta de última constante.
-- ⚠️ **Aviso inmediato** al guardar una tensión alta.
-- 🖼️ **Franjas de imagen** personalizables en cada sección.
+- [Qué hace](#-qué-hace)
+- [Secciones](#-secciones)
+- [Panel de Cardiología](#-panel-de-cardiología)
+- [Privacidad y protección de datos](#-privacidad-y-protección-de-datos)
+- [Uso](#-uso)
+- [Estructura del proyecto](#-estructura-del-proyecto)
+- [Documentación](#-documentación)
+- [Limitaciones conocidas](#-limitaciones-conocidas)
+- [Aviso médico](#-aviso-médico)
+- [Licencia](#-licencia)
 
-### Versiones anteriores
+---
 
-**3.1.0**
-- ✏️ Editar y 🗑️ borrar registros (medicación, constantes, actividad, ánimo y notas).
-- 📊 Panel de **adherencia** de los últimos 7 días.
-- 🔔 **Avisos de medicación** del navegador.
-- 🔒 **Bloqueo con PIN** de 4 dígitos y **borrado total** con doble confirmación.
+## ✨ Qué hace
 
-**3.0.0**
-- Reconstrucción completa de la interfaz.
-- Secciones: Inicio, Medicación, Constantes, Actividad, Nutrición, Emociones,
-  Guía visual, SOS, Cuidador y Ajustes.
+- **Registrar** constantes (tensión, pulso, peso, cintura, glucemia, colesterol) con
+  fecha, hora y notas.
+- **Llevar la medicación**: principio activo, dosis, horas de toma y pauta, con
+  marcado de tomas del día.
+- **Acompañar** la recuperación: actividad con escala de esfuerzo percibido (Borg),
+  registro de ánimo y respiración guiada.
+- **Preparar la consulta**: resumen imprimible de los últimos 30 días y exportación
+  de los datos.
+- **Avisar** cuando una cifra se sale de los márgenes que tú definas.
+- **Funcionar sin conexión** y sin depender de una cuenta.
 
 ---
 
 ## 🧭 Secciones
 
 | Sección | Para qué sirve |
-|---------|----------------|
-| **Inicio** | Resumen del día: progreso, tomas, última constante, próxima revisión y adherencia |
-| **Medicación** | Alta, edición y borrado de medicamentos; marcado de tomas diarias |
-| **Constantes** | Tensión, pulso, peso, cintura, glucemia y colesterol; gráficas y tablas orientativas |
-| **Actividad** | Cronómetro, escala de esfuerzo Borg, historial y guías oficiales de ejercicio |
-| **Nutrición** | Plato mediterráneo interactivo y semáforo de alimentos |
-| **Emociones** | Registro del estado de ánimo y respiración guiada 4-7-8 |
-| **Guía visual** | Los 5 pilares de la rehabilitación y las señales de alarma |
-| **SOS** | Protocolo de urgencia, llamada al 112 y ubicación GPS |
-| **Cuidador** | Resumen para la consulta y notas del cuidador |
-| **Ajustes** | Perfil, objetivos, informe, accesibilidad, copias de seguridad y PIN |
+|---|---|
+| **Inicio** | Resumen del día: última constante, tomas pendientes, adherencia y cuenta atrás de la revisión |
+| **Medicación** | Alta, edición y borrado de fármacos; marcado de tomas |
+| **Constantes** | Tensión, pulso, peso, cintura, glucemia y colesterol; gráficas y tabla |
+| **Actividad** | Cronómetro, escala de Borg e historial de sesiones |
+| **Ánimo** | Registro del estado de ánimo y respiración guiada 4-7-8 |
+| **Guía** | Pilares de la rehabilitación cardiaca y señales de alarma |
+| **SOS** | Protocolo de urgencia y llamada al 112 |
+| **Cuidador** | Resumen para la consulta y notas de quien acompaña |
+| **Mis datos y objetivos** | Perfil, diagnóstico, objetivos, accesibilidad y copias de seguridad |
 
 ---
 
-## 🔒 Privacidad
+## 🩺 Panel de Cardiología
 
-- Todos los datos se guardan en el **almacenamiento local del navegador** (`localStorage`).
-- **No hay servidores, cuentas ni analíticas.** Nada se envía a Internet.
-- Puedes **exportar** una copia de seguridad en `.json` e **importarla** cuando quieras.
-- El **PIN** es una barrera de acceso local (no es cifrado fuerte). Si lo olvidas,
-  tendrás que borrar los datos del navegador.
+Acceso flotante para revisar la información clínica con criterio, no a ojo.
+
+- **Umbrales propios:** los márgenes de alerta los fija cada persona **junto a su
+  equipo médico**. La app no decide por ti.
+- **Contexto del betabloqueo:** un pulso bajo o una tensión baja pueden ser
+  esperables si tomas betabloqueantes. El panel permite indicar si es tu caso, para
+  que la app no interprete mal tus cifras.
+- **Diccionario de variables:** tabla de campos, unidades y rangos válidos. Está
+  también en [`DICCIONARIO.md`](DICCIONARIO.md), que es la referencia del formato de
+  los datos.
+- **Validación:** casillas para dejar constancia de qué cifras han sido revisadas por
+  un profesional y cuáles no.
+
+> Los **rangos de entrada** que acepta la app (por ejemplo, sistólica entre 60 y 260
+> mmHg) son **límites técnicos** para evitar errores de tecleo. **No son referencias
+> clínicas** ni recomiendan ningún valor.
 
 ---
 
-## ♿ Accesibilidad
+## 🔒 Privacidad y protección de datos
 
-- Tamaño de letra ajustable (100 %, 110 %, 125 %).
-- Modo claro, oscuro o automático según el sistema.
-- Navegación por teclado, etiquetas ARIA y textos alternativos.
-- Respeta la preferencia de **movimiento reducido**.
-- Botón SOS flotante opcional.
+- Todo se guarda en el **almacenamiento local del navegador** (`localStorage` e
+  IndexedDB). **No hay servidores, cuentas, analíticas ni telemetry.**
+- Nada viaja por Internet: el service worker sólo cachea ficheros de la propia app.
+- Puedes **exportar** tus datos a un archivo `.json` e **importarlos** cuando quieras.
+- El **PIN** es una barrera de acceso local, **no cifrado**: protege de miradas, no de
+  un robo del dispositivo.
+- **Borrar los datos del navegador elimina el historial.** Haz copias fuera del
+  dispositivo.
+- Responsable de los datos: **tú**. Al no existir servidor, no hay a quién cederlos.
 
 ---
 
 ## 🚀 Uso
 
-### En el ordenador
-Abre `index.html` con el navegador.
-
-> ⚠️ Al abrirlo con `file://` el navegador bloquea el manifiesto y el service
-> worker (es normal). La app funciona igual.
-
 ### En el móvil (recomendado)
-1. Abre la app desde su dirección web.
+1. Abre la [dirección de la app](https://miguel-angel-layunta-lopez.github.io/re-late-kardia/).
 2. Menú del navegador → **Añadir a pantalla de inicio**.
-3. Se instalará como una app y funcionará sin conexión.
+3. Se instala como aplicación y funciona sin conexión.
+
+### En el ordenador
+Abre la misma dirección en el navegador. Si descargas el repositorio, puedes abrir
+`index.html` directamente; con `file://` el navegador bloquea el manifiesto y el
+service worker, pero la app funciona igual.
+
+### Actualizar
+Al publicar cambios, hay que **subir el número `VERSION` de `sw.js`** (por ejemplo,
+de `kardia-v8` a `kardia-v9`). Si no, los dispositivos siguen mostrando la versión
+antigua en caché. En el navegador, recarga forzada: `Ctrl + Mayús + R`.
 
 ---
 
-## 📁 Estructura
+## 📁 Estructura del proyecto
 
 ```
-Re-Late Kardia/
-├── index.html              # Aplicación completa (HTML + CSS + JavaScript)
+re-late-kardia/
+├── index.html              # Aplicación base (HTML + CSS + JavaScript)
+├── manifest.webmanifest    # Manifiesto PWA
 ├── sw.js                   # Service worker (funcionamiento sin conexión)
-├── manifest.webmanifest    # Manifiesto PWA (nombre, iconos, colores)
-├── icon-192.png            # Icono 192×192
-├── icon-512.png            # Icono 512×512
-└── README.md               # Este archivo
+│
+├── kardia-plus.js          # Extensiones de datos y registro
+├── kardia-clinica.js       # Panel de Cardiología (umbrales, betabloqueo, diccionario)
+├── kardia-objetivos.js     # Objetivos y recomendaciones de actividad
+├── kardia-avisos.js        # Recordatorios y avisos
+├── kardia-consulta.js      # Notas y preparación de la consulta
+├── kardia-datos.js         # Gestión de registros
+├── kardia-copia.js         # Copias de seguridad y restauración
+├── kardia-informe.js       # Informe imprimible para el médico
+│
+├── DICCIONARIO.md          # Diccionario de variables y formato de los datos
+├── LICENCE                 # AGPL-3.0-or-later
+└── icons/                  # Iconos de la aplicación
 ```
 
 ---
 
-## 🌐 Publicar en GitHub Pages
+## 📚 Documentación
 
-1. Sube los archivos a un repositorio de GitHub.
-2. Ve a **Settings → Pages**.
-3. En *Source*, elige la rama `main` y la carpeta `/ (root)`.
-4. Guarda. En unos minutos estará disponible en:
+| Documento | Contenido | Estado |
+|---|---|---|
+| `README.md` | Esta guía | ✅ Actualizado |
+| `DICCIONARIO.md` | Campos, unidades y rangos de los datos | ✅ v3.3.0 |
+| `MANUAL.md` | Instrucciones de uso para paciente y cuidador | 🚧 En preparación |
+| `VALIDACION.md` | Alcance, fuentes del contenido clínico, riesgos y qué falta por validar | 🚧 En preparación |
+| `CHANGELOG.md` | Historial de versiones | 🚧 En preparación |
 
-```
-https://TU-USUARIO.github.io/TU-REPOSITORIO/
-```
+---
 
-> 💡 Cada vez que cambies el `index.html`, sube también la versión del `sw.js`
-> para que los dispositivos descarguen la nueva.
+## ⚠️ Limitaciones conocidas
+
+Se listan a propósito: en una app de salud, ocultar los límites es el verdadero riesgo.
+
+- **No es un dispositivo sanitario certificado** (no lleva marcado CE como tal).
+- **Parte del contenido clínico está pendiente de revisión por un profesional.** Las
+  fases de actividad y las recomendaciones de `kardia-objetivos.js` no citan todavía
+  su fuente. Síguelas sólo si tu equipo las aprueba.
+- El módulo `kardia-plus.js` se declara a sí mismo **`validado: false`**: sus campos
+  adicionales son experimentales.
+- **La exportación de datos de la pantalla de objetivos vuelca el expediente
+  principal** (perfil, medicación, constantes, objetivos) **pero no las
+  configuraciones de todos los módulos.** Revisa el contenido de tus copias.
+- **No hay sincronización entre dispositivos.** Los datos del móvil y los del
+  ordenador son independientes.
+- Los avisos dependen de que el navegador permita notificaciones; no son un sistema
+  de emergencia.
 
 ---
 
 ## ⚕️ Aviso médico
 
-Re-Late Kardia es una herramienta de **apoyo y registro**. **No diagnostica, no
-prescribe y no sustituye** el criterio de tu equipo sanitario.
+Re-Late Kardia es una herramienta de **registro y acompañamiento**. Las cifras que
+muestra, los colores que pinta y los promedios que calcula son **orientativos**.
 
-Ante cualquier síntoma grave, **llama al 112**.
+**No toma decisiones médicas a partir de esta app.** Los objetivos, los umbrales y
+cualquier cambio de tratamiento corresponden exclusivamente a tu cardiólogo o a tu
+equipo de rehabilitación cardiaca.
+
+Ante síntomas de alarma, **llama al 112** antes de registrar nada.
 
 ---
 
 ## 📄 Licencia
 
-AGPL-3.0-or-later · © 2026 Miguel Ángel Layunta López y Re-Late
+**AGPL-3.0-or-later** · © 2026 Miguel Ángel Layunta López y Re-Late.
+
+Texto oficial de la licencia (en inglés, que es el único con validez legal):
+<https://www.gnu.org/licenses/agpl-3.0.html>
+
+**Resumen no oficial en español**, sólo para orientación: puedes usar, estudiar,
+modificar y compartir este código, con dos condiciones. **Primera**, que mantengas la
+autoría y esta misma licencia en cualquier versión derivada. **Segunda**, que si
+modificas la app y la pones a disposición de terceros a través de una red (por ejemplo,
+como servicio web), ofrezcas también a esos usuarios el código fuente de tu versión.
+
+El proyecto se ofrece **sin garantía alguna**, dentro de lo que permite la ley.
+
+---
+
+## 🙋 Contacto
+
+Si encuentras un error, o si eres profesional sanitario y quieres revisar el contenido
+clínico, abre un *issue* en el repositorio o escríbeme. Las aportaciones de criterio
+médico son, con diferencia, las más útiles para este proyecto.
