@@ -20,7 +20,7 @@
   var NUM_KEY = 'kardia_copia_numero';
   var PROPIO  = 'kardia_copia_';
 
-  var PREFIJOS = ['kardia', 'kardiaPlus', 'relate', 're-late', 're_late', 'late', 'kpv_', 'kpr_'];
+  var PREFIJOS = ['kardia', 'kardiaPlus', 'relate', 're-late', 're_late', 'late', 'kpv_', 'kpr_', 'rk_'];
   var APP_KEYS = ['relate_kardia_v2', 'relate_kardia', 'kardia_estado'];
   var DEFECTO  = { dias: 7, cifrar: false };
   var MAX_REG  = 5000;      /* registros máximos por almacén */
