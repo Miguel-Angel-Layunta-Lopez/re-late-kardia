@@ -984,4 +984,33 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+  /* kv-beta · rellena el aviso ámbar que la app base deja vacío */
+(function(){
+  'use strict';
+  if (window.__rkcBetaAviso) return;
+  window.__rkcBetaAviso = true;
+  var previo = null;
+
+  document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'kv-beta-sw') {
+      try { previo = (window.kvBeta && kvBeta.estado) ? kvBeta.estado() : null; } catch (e) { previo = null; }
+    }
+  }, true);
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || t.id !== 'kv-beta-sw' || previo === null) return;
+    var av = document.getElementById('kv-beta-av');
+    if (!av) { previo = null; return; }
+    var ahora;
+    try { ahora = (window.kvBeta && kvBeta.estado) ? kvBeta.estado() : null; } catch (e) { ahora = null; }
+    av.textContent = (ahora === previo)
+      ? 'Cancelado · no se ha modificado ningún objetivo.'
+      : ahora
+        ? 'Modo BETABLOQUEO aplicado · revisa los campos y pulsa «Guardar perfil» para confirmarlo.'
+        : 'Modo NORMAL aplicado · revisa los campos y pulsa «Guardar perfil» para confirmarlo.';
+    previo = null;
+  });
+})();
+
 })();
