@@ -50,12 +50,16 @@
 
     boton: { derecha: 14, abajo: 86 },
 
+        /* Límites TÉCNICOS de captura: copiados de index.html · script
+       "validador-entradas" (verificado 2026-12-09). No son referencias
+       clínicas: las metas personales van en Ajustes → Objetivos acordados. */
     validacion: {
       activa: true, bloquear: false,
-      rangoPAS: [60, 260], rangoPAD: [30, 180], rangoFC: [25, 250],
-      rangoPeso: [25, 300], rangoPerim: [40, 200], rangoGluc: [20, 800],
-      rangoCol: [40, 600], rangoLDL: [10, 400]
+      rangoPAS: [60, 260], rangoPAD: [30, 160], rangoFC: [25, 220],
+      rangoPeso: [25, 250], rangoPerim: [40, 200], rangoGluc: [20, 800],
+      rangoCol: [80, 500], rangoLDL: [20, 400]
     },
+
 
     umbrales: {
       pasAlta: 180, pasBaja: 90, padAlta: 110, fcBaja: 45, fcAlta: 120,
