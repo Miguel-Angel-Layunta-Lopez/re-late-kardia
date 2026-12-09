@@ -1,6 +1,7 @@
 /* =====================================================================
    kardia-clinica.js  ·  Capa clínica aditiva para Re-Late Kardia
-   v1.2.1 · Contenido clínico revisado: 2026-12-07 · AGPL-3.0
+      v1.2.2 · Contenido clínico revisado: 2026-12-07 · rangos de captura verificados: 2026-12-09 · AGPL-3.0
+
 
    Archivo aparte: NO modifica ni parchea ningún archivo existente.
    Si lo borras, la app vuelve a ser exactamente la de antes.
@@ -13,7 +14,8 @@
 
    COMPROBAR QUE FUNCIONA:
      en la consola del navegador, escribe:  __RKC
-     debe decir {ok:true, version:"1.2", ...}
+          debe decir {ok:true, version:"1.2.2", ...}
+
    ===================================================================== */
 
 (function () {
@@ -21,7 +23,10 @@
 
   var CFG = {
     version: '1.2.1',
-    revisado: '2026-12-07',
+       version: '1.2.2',
+    revisado: '2026-12-07',        /* guías citadas: sin cambios */
+    tecnico:  '2026-12-09',        /* código verificado hoy */
+
 
     enlace: {
       url: 'https://re-late.es',
@@ -323,13 +328,27 @@
     ldl: /^(ldl|colesteroldl)$/
   };
 
+    /* D1 · claves que NO son datos clínicos.
+     Sin este filtro el barrido leía relate_kardia_v2_bak/_bak2/_bak3 y las claves
+     heredadas de v1: cada medición aparecía hasta 4 veces en el resumen de 30 días,
+     en los avisos y en el CSV exportado.
+     Se mantiene el escaneo genérico (no una lista blanca) para que los módulos
+     nuevos sigan viéndose sin tocar este archivo. */
+  var NO_ES_DATO = /^(relate_kardia_v2(_bak\d*)?|relate_kardia_v1|relate_kardia_extra_v1|relate_kardia_actividad_extra_v1|relate_tema|relate_pin|relate_escala|relate_sos_flotante|kvbeta(_prev)?|setItem)$/;
+
+  function esClaveDeDatos(k) {
+    if (!k || k === CFG.claveAlmacen) return false;
+    return !NO_ES_DATO.test(k);
+  }
+
   function extraerRegistros() {
     var regs = [];
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (!k || k === CFG.claveAlmacen) continue;
+        if (!esClaveDeDatos(k)) continue;
         var raw = localStorage.getItem(k);
+
         if (!raw || raw.length < 4 || (raw.charAt(0) !== '{' && raw.charAt(0) !== '[')) continue;
         var data; try { data = JSON.parse(raw); } catch (e) { continue; }
         barrer(data, regs, 0);
@@ -458,6 +477,11 @@
 
   var NOMBRES = { pas: 'sistólica', pad: 'diastólica', fc: 'pulso', peso: 'peso',
                   per: 'perímetro', glu: 'glucemia', col: 'colesterol', ldl: 'LDL' };
+  /* D4 · el nombre de la clave no se deriva del tipo con toUpperCase():
+     'rango'+PESO ≠ rangoPeso, 'rango'+PER ≠ rangoPerim, 'rango'+GLU ≠ rangoGluc,
+     'rango'+COL ≠ rangoCol. Cuatro campos se validaban en silencio. */
+  var CLAVE_RANGO = { pas:'rangoPAS', pad:'rangoPAD', fc:'rangoFC', peso:'rangoPeso',
+                      per:'rangoPerim', glu:'rangoGluc', col:'rangoCol', ldl:'rangoLDL' };
 
   function validarFormulario(form) {
     var V = CFG.validacion, probs = [], vals = {};
@@ -468,7 +492,8 @@
       var v = num(inp.value);
       if (!isFinite(v)) { probs.push('El campo de ' + NOMBRES[tipo] + ' no contiene un número válido.'); return; }
       vals[tipo] = v;
-      var rg = V['rango' + tipo.toUpperCase()];
+            var rg = V[CLAVE_RANGO[tipo]];
+
       if (rg && (v < rg[0] || v > rg[1])) {
         probs.push(NOMBRES[tipo] + ' = ' + v + ': fuera de lo fisiológicamente posible (' + rg[0] + '–' + rg[1] + ').');
       }
@@ -703,7 +728,9 @@
     var ok = tens.filter(function (r) {
       return isFinite(r.pas) && r.pas < S.umbrales.pasControl && (!isFinite(r.pad) || r.pad < S.umbrales.padControl);
     });
-    var pesos = CACHE.filter(function (r) { return isFinite(r.peso) && r.fecha && r.fecha.getTime() >= corte; });
+       var pesos = CACHE.filter(function (r) { return isFinite(r.peso) && r.fecha && r.fecha.getTime() >= corte; })
+                     .sort(function (a, b) { return a.fecha - b.fecha; });
+
     var avisos = [];
     CACHE.filter(function (r) { return r.fecha && r.fecha.getTime() >= corte; }).forEach(function (r) {
       evaluar(r).forEach(function (a) { avisos.push({ f: r.fecha, t: a.t }); });
@@ -753,7 +780,9 @@
     var ps = tens.map(function (r) { return r.pas; }).filter(isFinite);
     var pd = tens.map(function (r) { return r.pad; }).filter(isFinite);
     var ok = tens.filter(function (r) { return isFinite(r.pas) && r.pas < S.umbrales.pasControl && (!isFinite(r.pad) || r.pad < S.umbrales.padControl); });
-    var pesos = CACHE.filter(function (r) { return isFinite(r.peso) && r.fecha && r.fecha.getTime() >= corte; });
+        var pesos = CACHE.filter(function (r) { return isFinite(r.peso) && r.fecha && r.fecha.getTime() >= corte; })
+                     .sort(function (a, b) { return a.fecha - b.fecha; });
+
     var c = 'border:1px solid #999;padding:4px';
     var n = el('div', { 'class': 'rkc-print' },
       '<h2 style="font-size:15pt">Re-Late Kardia · Resumen clínico de 30 días</h2>' +
