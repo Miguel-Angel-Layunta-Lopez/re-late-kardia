@@ -3,7 +3,7 @@
 **Registro y acompañamiento en rehabilitación cardiaca · 100 % en tu dispositivo**
 
 [![Versión](https://img.shields.io/badge/versi%C3%B3n-3.3.0-2f8f8f)](#-registro-de-versiones)
-[![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENCE)
+[![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
 [![ offline ](https://img.shields.io/badge/datos-100%25%20locales-green)](#-privacidad-y-protecci%C3%B3n-de-datos)
 
 PWA (aplicación web progresiva) pensada para personas que han sufrido un evento
@@ -139,7 +139,7 @@ re-late-kardia/
 ├── kardia-informe.js       # Informe imprimible para el médico
 │
 ├── DICCIONARIO.md          # Diccionario de variables y formato de los datos
-├── LICENCE                 # AGPL-3.0-or-later
+├── LICENSE                 # AGPL-3.0-or-later
 └── icons/                  # Iconos de la aplicación
 ```
 
