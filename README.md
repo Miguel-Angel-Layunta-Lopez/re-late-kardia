@@ -1,17 +1,18 @@
 # 🫀 Re-Late Kardia
 
-**Registro y acompañamiento en rehabilitación cardiaca · 100 % en tu dispositivo**
+**Registro y acompañamiento en rehabilitación cardiaca · tus datos se quedan en tu dispositivo**
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-3.3.0-2f8f8f)](#-registro-de-versiones)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-3.3.0-2f8f8f)
 [![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0--or--later-blue)](LICENSE)
-[![ offline ](https://img.shields.io/badge/datos-100%25%20locales-green)](#-privacidad-y-protecci%C3%B3n-de-datos)
+[![offline](https://img.shields.io/badge/datos-sin%20servidores-green)](#-privacidad-y-protecci%C3%B3n-de-datos)
 
 PWA (aplicación web progresiva) pensada para personas que han sufrido un evento
 cardiovascular y para quienes las cuidan. Registra tensión, pulso, peso, glucemia y
 colesterol, la medicación, la actividad y el ánimo, y prepara la información para la
 consulta.
 
-**No necesita Internet para funcionar, no tiene servidores y no envía datos a ningún sitio.**
+**Funciona sin conexión y sin servidores: lo que registras no sale de tu dispositivo.
+La única excepción es el dictado por voz (mira Privacidad).**
 
 🔗 **Probar la app:** <https://miguel-angel-layunta-lopez.github.io/re-late-kardia/>
 
@@ -91,14 +92,21 @@ Acceso flotante para revisar la información clínica con criterio, no a ojo.
 ## 🔒 Privacidad y protección de datos
 
 - Todo se guarda en el **almacenamiento local del navegador** (`localStorage` e
-  IndexedDB). **No hay servidores, cuentas, analíticas ni telemetry.**
-- Nada viaja por Internet: el service worker sólo cachea ficheros de la propia app.
+  IndexedDB). **No hay servidores propios, cuentas, analíticas ni telemetría.**
+- El service worker sólo cachea ficheros de la propia app: para funcionar no consulta
+  ningún servicio externo.
+- **La única excepción es el dictado por voz.** Al pulsar el micrófono se usa el
+  reconocimiento de voz del navegador, que en Chrome puede enviar el audio a los
+  servidores de Google para transcribirlo. Requiere conexión, el texto resultante se
+  queda en el campo que estés rellenando, y no se envía ningún dato más. Si no lo
+  usas, la app vuelve a ser completamente local.
 - Puedes **exportar** tus datos a un archivo `.json` e **importarlos** cuando quieras.
 - El **PIN** es una barrera de acceso local, **no cifrado**: protege de miradas, no de
   un robo del dispositivo.
 - **Borrar los datos del navegador elimina el historial.** Haz copias fuera del
   dispositivo.
-- Responsable de los datos: **tú**. Al no existir servidor, no hay a quién cederlos.
+- Responsable de los datos: **tú**. Al no existir servidor propio, no hay a quién
+  cederlos.
 
 ---
 
@@ -137,6 +145,9 @@ re-late-kardia/
 ├── kardia-datos.js         # Gestión de registros
 ├── kardia-copia.js         # Copias de seguridad y restauración
 ├── kardia-informe.js       # Informe imprimible para el médico
+├── kardia-orden.js         # Reordenación y limpieza del menú
+├── kardia-privacidad.js    # Inventario de lo guardado y auditoría
+├── kardia-voz.js           # Dictado por voz (motor del navegador)
 │
 ├── DICCIONARIO.md          # Diccionario de variables y formato de los datos
 ├── LICENSE                 # AGPL-3.0-or-later
@@ -194,8 +205,10 @@ Ante síntomas de alarma, **llama al 112** antes de registrar nada.
 
 **AGPL-3.0-or-later** · © 2026 Miguel Ángel Layunta López y Re-Late.
 
-Texto oficial de la licencia (en inglés, que es el único con validez legal):
-<https://www.gnu.org/licenses/agpl-3.0.html>
+El texto completo está en el archivo [`LICENSE`](LICENSE) de este repositorio. La
+versión oficial la mantiene la Free Software Foundation:
+<https://www.gnu.org/licenses/agpl-3.0.html> (el único texto con validez legal está en
+inglés).
 
 **Resumen no oficial en español**, sólo para orientación: puedes usar, estudiar,
 modificar y compartir este código, con dos condiciones. **Primera**, que mantengas la
