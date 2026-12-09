@@ -455,8 +455,12 @@ a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(
 </script>
 <script id="kv-beta">
 (function(){
-   var BETA=/bisoprolol|metoprolol|carvedilol|nebivolol|atenolol|propranolol|betaxolol|celiprolol|labetalol|nadolol|pindolol|acebutolol|esmolol|sotalol|timolol|alprenolol|oxprenolol|talinolol|penbutolol|concor|betaloc|nebilet|kerlone|dilatrend|corenamine|locuren|sotacor|trasicor|visken|normiten|tenzotin|secalol|tenormin|inderal|betabloque/i;
-  var NOM=/bisoprolol|metoprolol|carvedilol|nebivolol|atenolol|propranolol|betaxolol|celiprolol|labetalol|nadolol|pindolol|acebutolol|esmolol|sotalol|timolol|alprenolol|oxprenolol|talinolol|penbutolol|concor|betaloc|nebilet|kerlone|dilatrend|corenamine|locuren|sotacor|trasicor|visken|normiten|tenzotin|secalol|tenormin|inderal/i;
+      /* D3 · betaxolol y timolol fuera de la detección: en España son casi siempre
+      colirios para glaucoma, con efecto sistémico irrelevante para la pauta de
+      ejercicio. ivabradina entra porque la capa clínica sí la trata como equivalente. */
+   var BETA=/bisoprolol|metoprolol|carvedilol|nebivolol|atenolol|propranolol|celiprolol|labetalol|nadolol|pindolol|acebutolol|esmolol|sotalol|alprenolol|oxprenolol|talinolol|penbutolol|ivabradina|ivabradine|procoralan|concor|betaloc|nebilet|kerlone|dilatrend|corenamine|locuren|sotacor|trasicor|visken|normiten|tenzotin|secalol|tenormin|inderal|betabloque/i;
+  var NOM=/bisoprolol|metoprolol|carvedilol|nebivolol|atenolol|propranolol|celiprolol|labetalol|nadolol|pindolol|acebutolol|esmolol|sotalol|alprenolol|oxprenolol|talinolol|penbutolol|ivabradina|ivabradine|procoralan|concor|betaloc|nebilet|kerlone|dilatrend|corenamine|locuren|sotacor|trasicor|visken|normiten|tenzotin|secalol|tenormin|inderal/i;
+
 
   var KEY='kvbeta',PREV='kvbeta_prev',ON={min:'45',max:'75'},A=null,B=null,como='';
   function g(i){return document.getElementById(i)}
@@ -477,9 +481,20 @@ a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(
   function localizar(){como='';A=buscar(['oPulsoMin','kPulsoMin','pulsoMin'],/pulso m[ií]n/i,'mín');B=buscar(['oPulsoMax','kPulsoMax','pulsoMax'],/pulso m[áa]x/i,'máx');return !!(A&&B)}
   function val(e){return e?String(e.value):''}
   function escribir(e,v){if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
-  function guardar(){var c=((B&&B.closest('section,fieldset,form'))||document).querySelectorAll('button,input[type=button]');
-    for(var i=0;i<c.length;i++)if(/guardar|aplicar/i.test((c[i].textContent||c[i].value||'').trim())){c[i].click();return 'clic «'+(c[i].textContent||c[i].value).trim()+'»'}
-    return 'sin botón → pulsa tú «Guardar objetivos»'}
+    /* D3 · antes este buscaba cualquier botón con «guardar» en el DOM y lo pulsaba,
+     escribiendo objetivos médicos sin confirmación. Ahora rellena los campos,
+     pide confirmación explícita y deja a la persona que pulse «Guardar perfil». */
+  function pedirConfirmacion(desde,hasta,prevA,prevB){
+    return confirm(
+      'MODO BETABLOQUEO\n\n'+
+      'Se van a proponer estos objetivos de pulso en el formulario:\n\n'+
+      '   mínimo:  '+(prevA||'vacío')+'  →  '+desde+' lpm\n'+
+      '   máximo:  '+(prevB||'vacío')+'  →  '+hasta+' lpm\n\n'+
+      'Esa banda la fija tu cardiólogo según tu tratamiento. Si no la has acordado con él,\n'+
+      'pulsa CANCELAR y escribe tú los valores.\n\n'+
+      '¿Continuar?');
+  }
+
   function detectar(){var h=[];[].forEach.call(document.querySelectorAll('textarea,input'),function(f){if(BETA.test(f.value)){var m=f.value.match(NOM);if(m)h.push(m[0])}});
     try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v='';try{v=localStorage.getItem(k)||''}catch(e){}
       if(v.length<200000&&BETA.test(v)){var m=v.match(NOM);if(m)h.push(m[0]+' [en '+k+']')}}}catch(e){}
@@ -491,16 +506,27 @@ a[href="https://re-late.es"]:not(.kp-destacado):focus-visible{outline-color:var(
     det.style.color=d.length?'':'#e0a000';
     g('kv-beta-rango').textContent='pulso objetivo: '+(val(A)||'vacío')+'–'+(val(B)||'vacío')+' lpm'}
   function alternar(){
-    if(on()){localStorage.removeItem(KEY);var p=null;try{p=JSON.parse(localStorage.getItem(PREV)||'null')}catch(e){}
-      escribir(A,p&&typeof p.a==='string'?p.a:'');escribir(B,p&&typeof p.b==='string'?p.b:'');localStorage.removeItem(PREV);
-      var r=guardar();pintar();return 'NORMAL · devueltos a '+(val(A)||'vacío')+'–'+(val(B)||'vacío')+' · '+r}
-    localStorage.setItem(PREV,JSON.stringify({a:val(A),b:val(B)}));localStorage.setItem(KEY,'1');
-    escribir(A,ON.min);escribir(B,ON.max);var r2=guardar();pintar();
-    return 'BETA · pulso objetivo '+ON.min+'–'+ON.max+' · '+r2}
+    if(on()){
+      var p=null;try{p=JSON.parse(localStorage.getItem(PREV)||'null')}catch(e){}
+      var rA=p&&typeof p.a==='string'?p.a:'',rB=p&&typeof p.b==='string'?p.b:'';
+      if(!confirm('Devolver el pulso objetivo a '+(rA||'vacío')+'–'+(rB||'vacío')+' lpm y desactivar el modo betabloqueante?'))
+        return 'Cancelado · no se ha modificado ningún objetivo';
+      localStorage.removeItem(KEY);
+      escribir(A,rA);escribir(B,rB);localStorage.removeItem(PREV);pintar();
+      return 'Modo NORMAL aplicado · revisa los campos y pulsa «Guardar perfil» para confirmarlo';
+    }
+    var prevA=val(A),prevB=val(B);
+    if(!pedirConfirmacion(ON.min,ON.max,prevA,prevB)) return 'Cancelado · no se ha modificado ningún objetivo';
+    localStorage.setItem(PREV,JSON.stringify({a:prevA,b:prevB}));localStorage.setItem(KEY,'1');
+    escribir(A,ON.min);escribir(B,ON.max);pintar();
+    return 'Modo BETABLOQUEO aplicado · revisa los campos y pulsa «Guardar perfil» para confirmarlo';
+  }
+
   function crear(){var host=(B&&B.closest('div,fieldset,section'))||B.parentElement;
     var box=document.createElement('div');box.id='kv-beta-ui';
     box.style.cssText='margin:12px 0;padding:11px 13px;border:1px solid var(--linea,#3a4a54);border-radius:10px;background:rgba(127,127,127,.10);font:600 14px system-ui';
-    box.innerHTML='<label style="display:flex;gap:9px;align-items:center;cursor:pointer"><input type="checkbox" id="kv-beta-sw" style="width:18px;height:18px;flex:none"><span>Estoy en tratamiento <strong>betabloqueante</strong> · el pulso bajo es el objetivo</span></label><div style="margin-top:7px;font-weight:400;opacity:.85"><span id="kv-beta-rango"></span> · <span id="kv-beta-det"></span></div>';
+        box.innerHTML='<label style="display:flex;gap:9px;align-items:center;cursor:pointer"><input type="checkbox" id="kv-beta-sw" style="width:18px;height:18px;flex:none"><span>Estoy en tratamiento <strong>betabloqueante o ivabradina</strong> · el pulso bajo puede ser el objetivo del tratamiento</span></label><div style="margin-top:7px;font-weight:400;opacity:.85"><span id="kv-beta-rango"></span> · <span id="kv-beta-det"></span></div><p id="kv-beta-av" style="margin:7px 0 0;font-size:.85rem;font-weight:700;color:#c98a1e"></p>';
+
     host.insertAdjacentElement('afterend',box);
     g('kv-beta-sw').addEventListener('change',function(){console.log('[beta] '+alternar())});pintar()}
   function asegurar(){if(!A||!B)localizar();if(!A||!B)return false;if(!g('kv-beta-ui'))crear();else pintar();return true}
@@ -2548,26 +2574,40 @@ $("btnPin").addEventListener("click",function(){
 $("btnBloquear").addEventListener("click",function(){ bloquearApp(); });
 
 /* Borrar todos los datos */
+/* D2 · el borrado debe cubrir TODAS las claves del proyecto, incluidas las de los
+   módulos: relate_avisos_v1, kco_notas, kardiaPlus.*, rk_clinica_v1, kvbeta*.
+   NO se usa localStorage.clear(): en github.io el origen es compartido con
+   cualquier otra página publicada por el mismo usuario. */
+var CLAVES_PROPIAS = /^(relate_|rk_|kco_|kardiaPlus|kvbeta|setItem$)/;
+
 $("btnBorrarTodo").addEventListener("click",function(){
-  if(!confirm("⚠️ Vas a borrar TODOS tus datos de Re-Late Kardia.\n\nEsta acción no se puede deshacer.\n\n¿Quieres continuar?")) return;
-  if(!confirm("Última confirmación: se borrarán medicación, constantes, actividad, ánimo, notas y perfil.\n\n¿Seguro que quieres borrarlo todo?")) return;
-  try{
-    localStorage.removeItem(CLAVE);
-    localStorage.removeItem("relate_tema");
-    localStorage.removeItem("relate_pin");
-    localStorage.removeItem("relate_escala");
-    localStorage.removeItem("relate_sos_flotante");
-    localStorage.removeItem("relate_kardia_v1");
-    localStorage.removeItem("relate_kardia_extra_v1");
-    localStorage.removeItem("relate_kardia_actividad_extra_v1");
-  }catch(e){}
+  var propias=[];
+  for(var i=localStorage.length-1;i>=0;i--){
+    var kk=localStorage.key(i);
+    if(kk&&CLAVES_PROPIAS.test(kk)) propias.push(kk);
+  }
+  if(!propias.length){ avisar("No hay datos que borrar en este navegador."); return; }
+  if(!confirm("⚠️ Vas a borrar TODOS tus datos de Re-Late Kardia.\n\nSe eliminarán "+propias.length+
+    " elementos de este navegador:\n· "+propias.join("\n· ")+
+    "\n\nIncluidos los avisos, las notas de consulta y los umbrales del Panel de Cardiología."+
+    "\n\nEsta acción no se puede deshacer. ¿Quieres continuar?")) return;
+  if(!confirm("Última confirmación: se borrarán medicación, constantes, actividad, ánimo, notas, "+
+    "perfil, objetivos, copias internas y preferencias.\n\n¿Seguro que quieres borrarlo todo?")) return;
+
+  var fallos="";
+  for(var j=0;j<propias.length;j++){
+    try{ localStorage.removeItem(propias[j]); }catch(e){ fallos+=" "+propias[j]; }
+  }
+
   datos=clonar(BASE);
   cancelarEdicionMed(); cancelarEdicionConst();
   $("btnBloquear").hidden=true;
   $("btnPin").textContent="Activar bloqueo con PIN";
   guardar(); pintar();
-  avisar("Todos tus datos han sido borrados.");
+  avisar(fallos?("Borrado incompleto, revisa: "+fallos.trim()):
+         ("Todos tus datos han sido borrados ("+propias.length+" elementos)."),6000);
 });
+
 
 /* Eventos globales */
 document.addEventListener("click",function(ev){
