@@ -4,7 +4,7 @@
    Cambios v4: precache explícito + inclusión de kardia-plus.js
 */
 
-const VERSION = 'kardia-v7';        // ← sube este número en cada publicación
+const VERSION = 'kardia-v8';        // ← sube este número en cada publicación
 const CACHE = VERSION;
 
 /* Ficheros del "app shell". Si alguno no existe NO rompe la instalación

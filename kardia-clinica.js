@@ -633,9 +633,9 @@
     '<p>Variables que registra la app, para que el informe sea interpretable por cualquier profesional y exportable a registro o investigación.</p>',
     '<table class="rkc-tabla"><tr><th>Variable</th><th>Tipo</th><th>Unidad</th><th>Valores permitidos</th><th>Sección</th></tr>' +
     '<tr><td>fecha_hora</td><td>ISO 8601</td><td>—</td><td>con zona horaria</td><td>todas</td></tr>' +
-    '<tr><td>pas / pad</td><td>entero</td><td>mmHg</td><td>60–260 / 30–180 · pas &gt; pad</td><td>Constantes</td></tr>' +
-    '<tr><td>pulso</td><td>entero</td><td>lpm</td><td>25–250</td><td>Constantes</td></tr>' +
-    '<tr><td>peso</td><td>decimal</td><td>kg</td><td>25–300</td><td>Constantes</td></tr>' +
+    '<tr><td>pas / pad</td><td>entero</td><td>mmHg</td><td>60–260 / 30–160 · pas &gt; pad</td><td>Constantes</td></tr>' +
+    '<tr><td>pulso</td><td>entero</td><td>lpm</td><td>25–220</td><td>Constantes</td></tr>' +
+    '<tr><td>peso</td><td>decimal</td><td>kg</td><td>25–250</td><td>Constantes</td></tr>' +
     '<tr><td>perimetro_abdominal</td><td>decimal</td><td>cm</td><td>40–200</td><td>Constantes</td></tr>' +
     '<tr><td>glucemia</td><td>entero</td><td>mg/dL</td><td>20–800 · indicar capilar/venosa</td><td>Constantes</td></tr>' +
     '<tr><td>colesterol_total / ldl</td><td>entero</td><td>mg/dL o mmol/L</td><td>indicar unidad y fecha de analítica</td><td>Constantes</td></tr>' +
