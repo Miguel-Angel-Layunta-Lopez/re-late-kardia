@@ -14,6 +14,7 @@ const FICHEROS = [
   './index.html',
   './manifest.webmanifest',
   './kardia-plus.js',
+  './kardia-clinica.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
