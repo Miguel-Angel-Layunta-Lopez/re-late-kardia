@@ -1,6 +1,6 @@
 /* =====================================================================
    kardia-clinica.js  ·  Capa clínica aditiva para Re-Late Kardia
-      v1.2.2 · Contenido clínico revisado: 2026-12-07 · rangos de captura verificados: 2026-12-09 · AGPL-3.0
+      v1.2.3 · Contenido clínico revisado: 2026-12-07 · código verificado: 2026-12-10 · AGPL-3.0
 
 
    Archivo aparte: NO modifica ni parchea ningún archivo existente.
@@ -9,12 +9,15 @@
    INSTALACIÓN (2 líneas AÑADIDAS, ninguna editada):
      1) index.html, justo antes de </body>:
           <script src="kardia-clinica.js" defer></script>
-     2) sw.js -> en el array de precache añade 'kardia-clinica.js'
-        y sube el nombre de la caché (rk-v3 -> rk-v4).
+     2) sw.js -> 'kardia-clinica.js' ya está en FICHEROS.
+        Cada vez que cambies ESTE archivo, sube el contador de sw.js:
+        var VERSION = 'kardia-v10'  ->  'kardia-v11'
+        (los .js se sirven cache-first: sin ese cambio, el navegador
+         sigue usando la copia vieja aunque el fichero de GitHub sea nuevo)
 
    COMPROBAR QUE FUNCIONA:
      en la consola del navegador, escribe:  __RKC
-          debe decir {ok:true, version:"1.2.2", ...}
+          debe decir {ok:true, version:"1.2.3", ...}
 
    ===================================================================== */
 
@@ -22,10 +25,9 @@
   'use strict';
 
   var CFG = {
-    version: '1.2.1',
-       version: '1.2.2',
+    version: '1.2.3',
     revisado: '2026-12-07',        /* guías citadas: sin cambios */
-    tecnico:  '2026-12-09',        /* código verificado hoy */
+    tecnico:  '2026-12-10',        /* código verificado hoy */
 
 
     enlace: {
@@ -57,7 +59,7 @@
 
         /* Límites TÉCNICOS de captura: copiados de index.html · script
        "validador-entradas" (verificado 2026-12-09). No son referencias
-       clínicas: las metas personales van en Ajustes → Objetivos acordados. */
+       clínicas: las metas personales van en «Mis datos y objetivos». */
     validacion: {
       activa: true, bloquear: false,
       rangoPAS: [60, 260], rangoPAD: [30, 160], rangoFC: [25, 220],
@@ -134,6 +136,7 @@
   function debounce(fn, ms) {
     var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); };
   }
+  function esc(s) { return String(s == null ? '' : s).replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function fechaDe(o) {
     var c = ['fecha', 'date', 'ts', 'timestamp', 'momento', 'dia', 'creado', 'createdat'];
     for (var i = 0; i < c.length; i++) {
@@ -328,28 +331,50 @@
     ldl: /^(ldl|colesteroldl)$/
   };
 
-    /* D1 · claves que NO son datos clínicos.
-     Sin este filtro el barrido leía relate_kardia_v2_bak/_bak2/_bak3 y las claves
-     heredadas de v1: cada medición aparecía hasta 4 veces en el resumen de 30 días,
-     en los avisos y en el CSV exportado.
-     Se mantiene el escaneo genérico (no una lista blanca) para que los módulos
-     nuevos sigan viéndose sin tocar este archivo. */
-  var NO_ES_DATO = /^(relate_kardia_v2(_bak\d*)?|relate_kardia_v1|relate_kardia_extra_v1|relate_kardia_actividad_extra_v1|relate_tema|relate_pin|relate_escala|relate_sos_flotante|kvbeta(_prev)?|setItem)$/;
+  /* La clave maestra de la app. Se nombra aquí para poder protegerla. */
+  var CLAVE_APP = 'relate_kardia_v2';
+
+  /* D1 · claves que NO son datos clínicos.
+   Sin este filtro el barrido leía los backups y las claves heredadas de v1:
+   cada medición aparecía hasta 4 veces en el resumen de 30 días, en los avisos
+   y en el CSV exportado.
+   Se mantiene el escaneo genérico (no una lista blanca) para que los módulos
+   nuevos sigan viéndose sin tocar este archivo.
+
+   D21 · CORRECCIÓN DE LA REGRESIÓN QUE METIÓ EL PROPIO D1 (2026-12-10).
+   La versión anterior decía:  ^(relate_kardia_v2(_bak\d*)?|...)$
+   El grupo (_bak\d*)? es OPCIONAL, así que la expresión también casaba con
+   'relate_kardia_v2' a secas: la clave maestra quedaba excluida y el resumen
+   devolvía 0 registros con datos reales delante. Ahora se excluye sólo la clave
+   con sufijo ('relate_kardia_v2_' + algo), que es lo que son los backups.
+   Se añaden 'kco_...': son las instantáneas del módulo de copias y duplicarían
+   el conteo exactamente igual que los _bak. */
+  var NO_ES_DATO = /^(relate_kardia_v2_.+|relate_kardia_v1|relate_kardia_extra_v1|relate_kardia_actividad_extra_v1|relate_tema|relate_pin|relate_escala|relate_sos_flotante|kvbeta(_prev)?|kco_.+|setItem)$/;
 
   function esClaveDeDatos(k) {
-    if (!k || k === CFG.claveAlmacen) return false;
+    if (!k) return false;
+    /* D21 · seguro: la clave maestra NUNCA se descarta, pase lo que pase
+       con el regex de arriba. Este fallo no puede volver a ser silencioso. */
+    if (k === CLAVE_APP) return true;
+    if (k === CFG.claveAlmacen) return false;
     return !NO_ES_DATO.test(k);
   }
 
+  /* D21 · contabilidad del barrido, para enseñarla en el panel. */
+  var ESCANEO = { claves: 0, leidas: [], excluidas: [] };
+
   function extraerRegistros() {
     var regs = [];
+    ESCANEO = { claves: 0, leidas: [], excluidas: [] };
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (!esClaveDeDatos(k)) continue;
+        ESCANEO.claves++;
+        if (!esClaveDeDatos(k)) { ESCANEO.excluidas.push(k); continue; }
         var raw = localStorage.getItem(k);
 
         if (!raw || raw.length < 4 || (raw.charAt(0) !== '{' && raw.charAt(0) !== '[')) continue;
+        ESCANEO.leidas.push(k);
         var data; try { data = JSON.parse(raw); } catch (e) { continue; }
         barrer(data, regs, 0);
       }
@@ -378,6 +403,40 @@
 
   var CACHE = [];
   function refrescar() { CACHE = extraerRegistros(); }
+
+  /* D21 · canario + transparencia. Si hay expediente y no se lee, lo dice. */
+  function bloqueDiagnostico() {
+    var appGuardada = false;
+    try { appGuardada = localStorage.getItem(CLAVE_APP) != null; } catch (e) {}
+    var appExcluida = ESCANEO.excluidas.indexOf(CLAVE_APP) >= 0;
+
+    var cab = '';
+    if (appExcluida) {
+      cab = '<div class="rkc-rojo"><p><strong>Fallo interno de la capa clínica.</strong> ' +
+        'La app tiene expediente guardado, pero este módulo lo está descartando: ' +
+        '<strong>el resumen de esta pantalla no es fiable</strong>. Comunícalo a quien mantiene la app ' +
+        'citando la versión ' + CFG.version + '.</p></div>';
+    } else if (appGuardada && CACHE.length === 0) {
+      cab = '<div class="rkc-aviso"><p>Hay expediente en este dispositivo pero no se ha encontrado ninguna ' +
+        'medición legible. Si tú ves mediciones en <em>Constantes → Historial</em>, avisa a quien mantiene ' +
+        'la app (versión ' + CFG.version + ').</p></div>';
+    } else if (!appGuardada) {
+      cab = '<div class="rkc-aviso"><p>No hay expediente de la app en este navegador. Es normal en una ' +
+        'ventana de incógnito o en otro dispositivo: <strong>los datos no viajan solos</strong>, hay que ' +
+        'traerlos con una copia de seguridad.</p></div>';
+    }
+
+    var lista = '<details style="margin:10px 0"><summary style="cursor:pointer;font-size:.9em;color:#4a6b74">' +
+      'Transparencia: qué datos se han leído (' + ESCANEO.claves + ' claves en este navegador)</summary>' +
+      '<p style="font-size:.85em">Leídas: ' + (ESCANEO.leidas.length
+        ? '<code>' + ESCANEO.leidas.map(esc).join('</code>, <code>') + '</code>' : 'ninguna') +
+      '<br>Descartadas (backups, copias, tema, PIN…): ' + (ESCANEO.excluidas.length
+        ? '<code>' + ESCANEO.excluidas.map(esc).join('</code>, <code>') + '</code>' : 'ninguna') +
+      '</p><p style="font-size:.85em;color:#4a6b74">Sólo se listan los nombres de las claves; ' +
+      'ningún valor sale de este dispositivo.</p></details>';
+
+    return cab + lista;
+  }
 
   /* ---------- umbrales ---------- */
   function evaluar(r) {
@@ -674,7 +733,7 @@
     '<tr><td>distancia_paseo</td><td>entero</td><td>m</td><td>—</td><td>Actividad</td></tr>' +
     '<tr><td>animo</td><td>entero</td><td>1–5</td><td>1 muy bajo · 5 muy bueno</td><td>Emociones</td></tr>' +
     '<tr><td>sueno_horas</td><td>decimal</td><td>h</td><td>recomendado 7–9</td><td>Emociones</td></tr>' +
-    '<tr><td>objetivo_acordado</td><td>texto + fecha + profesional</td><td>—</td><td>trazable por rol</td><td>Ajustes / informe</td></tr></table>',
+    '<tr><td>objetivo_acordado</td><td>texto + fecha + profesional</td><td>—</td><td>trazable por rol</td><td>Mis datos y objetivos / informe</td></tr></table>',
     '<h3>Exportación</h3>',
     '<p>La app ya genera una <strong>copia de seguridad JSON</strong>. Para el equipo sanitario el formato útil es ' +
     '<strong>CSV</strong> (una fila por registro), porque se importa en hoja de cálculo o en un registro de rehabilitación ' +
@@ -738,6 +797,7 @@
     var f = function (v, d) { return isFinite(v) ? v.toFixed(d == null ? 0 : d) : '—'; };
     return '<h3>Resumen de los últimos 30 días</h3>' +
       '<p style="font-size:.9em;color:#4a6b74">Calculado leyendo lo que ya hay guardado en este dispositivo (no escribe nada).</p>' +
+      bloqueDiagnostico() +
       '<table class="rkc-tabla"><tr><th>Parámetro</th><th>Valor</th><th>Lectura</th></tr>' +
       '<tr><td>Registros encontrados</td><td>' + CACHE.length + '</td><td>calidad del dato</td></tr>' +
       '<tr><td>Lecturas de tensión</td><td>' + tens.length + '</td><td>' + (tens.length >= 12 ? 'suficientes para una media interpretable' : 'pocas: conviene 2 tomas/día varios días') + '</td></tr>' +
@@ -962,10 +1022,15 @@
       hookAlmacen();
       if (CFG.validacion.activa) hookValidacion();
       vigilar();
+      refrescar();
 
-      window.__RKC = { ok: true, version: CFG.version, revisado: CFG.revisado, enlaces: ESTADO };
+      window.__RKC = {
+        ok: true, version: CFG.version, revisado: CFG.revisado, enlaces: ESTADO,
+        registros: function () { refrescar(); return { total: CACHE.length, leidas: ESCANEO.leidas, excluidas: ESCANEO.excluidas }; }
+      };
       try {
-        console.info('%c[capa clínica] v' + CFG.version + ' cargada. Pulsa ⚕️ Clínica, Alt+Shift+C o abre ?clinica=1',
+        console.info('%c[capa clínica] v' + CFG.version + ' cargada · ' + CACHE.length +
+          ' registros leídos de ' + ESCANEO.claves + ' claves. Pulsa ⚕️ Clínica, Alt+Shift+C o abre ?clinica=1',
           'background:#0f4c5c;color:#fff;padding:2px 6px;border-radius:3px');
       } catch (e) {}
 
