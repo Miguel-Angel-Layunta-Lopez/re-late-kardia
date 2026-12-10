@@ -9,7 +9,7 @@
               en index.html y kardia-clinica.js
 */
 
-const VERSION = 'kardia-v10';       // ← sube este número en cada publicación
+const VERSION = 'kardia-v11';       // ← sube este número en cada publicación
 const CACHE = VERSION;
 
 /* Ficheros del "app shell". Si alguno no existe NO rompe la instalación
